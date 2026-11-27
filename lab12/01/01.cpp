@@ -1,20 +1,5 @@
 #include <iostream>
-
-class box {
-private:
-	double lenght;
-	double width;
-	double height;
-	
-	
-
-public:
-	box(double _lenght, double _width, double _height):
-		lenght(_lenght), width(_width), height(_height){
-			
-		}
-	
-};
+#include "box.hpp"
 
 int main(){
 	box b(10, 6, 3);
