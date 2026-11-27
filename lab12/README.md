@@ -89,6 +89,23 @@ private :
 
 Напишите программу для проверки работы методов.*
 
+**Ответ:**
+
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    
+    def __str__(self):
+        return '('+str(self.x)+', '+str(self.y)+')'
+    
+a = Point(10, 5)
+print(a)
+```
+
+Метод с именем init - конструктор, методом с именем str - переводит класс в строку. У всех методов есть обязательный параметр self (который идет первым), это словарь в котором хранится сам объект. При инициации в словарь добавляется пара значений x и y.
+
 ### Задание 8 **(2)**
 
 *Напишите программу на Python в которой будет определяться класс*
@@ -98,6 +115,29 @@ private :
 прямоугольника. 
 
 Напишите программу для проверки работы методов.*
+
+**Ответ:**
+
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    
+    def __str__(self):
+        return '('+str(self.x)+', '+str(self.y)+')'
+    
+class Rectangle:
+    def __init__(self, a, b):
+        self.tl = a
+        self.br = b
+    def __str__(self):
+        return '|' + str(self.tl) + '-' + str(self.br) + '|'
+
+
+r = Rectangle(Point(0, 10), Point(10, 0))
+print(r)
+```
 
 ### Задание 9 **(2)**
 
