@@ -12,33 +12,6 @@
 
 **Ответ:**
 
-```
-#include <iostream>
-
-class box {
-private:
-	double lenght;
-	double width;
-	double height;
-	
-	
-
-public:
-	box(double _lenght, double _width, double _height):
-		lenght(_lenght), width(_width), height(_height){
-			
-		}
-	
-};
-
-int main(){
-	box b(10, 6, 3);
-	std::cout << sizeof(b) << std::endl;
-	
-	
-}
-```
-
 ![Скриншот вывода программы](01_01.jpg)
 
 Вывод 24, потому что размер объекта равен сумме размеров его полей, в данном случае тип double (8 байт), у нас три таких поля, поэтому и размер 24 байта.
@@ -52,48 +25,9 @@ int main(){
 
 **Ответ:**
 
-```
-#include <iostream>
-
-class box {
-private:
-	double lenght;
-	double width;
-	double height;
-	
-	
-
-public:
-	box(double _lenght, double _width, double _height):
-		lenght(_lenght), width(_width), height(_height){
-			
-		}
-	
-	double volume();
-	
-	double surface();
-	
-};
-
-double box::volume(){
-	return lenght * width * height;
-}
-
-double box::surface(){
-	return 2 * (lenght * width + lenght * height + width * height); 
-}
-
-int main(){
-	box b(10, 6, 3);
-	std::cout << "Box volume " << b.volume() << std::endl;
-	std::cout << "Box surface area " << b.surface() << std::endl;
-	std::cout << "Object size = " << sizeof(b) << std::endl;
-	
-	
-}
-```
-
 ![Скриншот вывода программы](02_01.jpg)
+
+Методы класса не хранятся в самом классе, из-за чего размер объекта не изменился.
 
 ### Задание 3 **(2)**
 
@@ -102,6 +36,12 @@ int main(){
 оба объекта. Не забывайте, что объекты созданные в куче следует
 освобождать.*
 
+**Ответ:**
+
+Для доступа к полям метода объекта через указатель вместо '.' используется '->'. Объекты в конце программы нужно освобождать через delete.
+
+![Скриншот вывода программы](03_01.jpg)
+
 
 ### Задание 4 **(2)**
 
@@ -109,6 +49,12 @@ int main(){
 адресов всех четырех полей. Создайте три объекта этого класса в
 куче, в статической памяти и на стеке. Выведите адреса полей.
 Объясните результат.*
+
+**Ответ:**
+
+Статическое поле идет на все объекты независимо от их расположение и поэтому при выводе 4 столбец везде одинаковый. Остальные поля располагаются в своих областях последовательно друг за другом. 
+
+![Скриншот вывода](04_01.jpg)
 
 ### Задание 5 **(2)**
 
