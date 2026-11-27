@@ -147,6 +147,46 @@ const нужен чтобы пометить объект неизменяемы
 Локальные - создаются при входе в функции, удаляются при выходе из функции.
 
 В куче - создаются и удаляются по запросу.
+
+Программа:
+
+```
+#include <iostream>
+
+int g1[128], g2[128];
+
+void show(const char* name, int* a) {
+    std::cout << name << ": " << &a[0] << " " << &a[127] << std::endl;
+}
+
+int main() {
+    static int s1[128], s2[128];
+    int l1[128], l2[128];
+    int *h1 = new int[128], *h2 = new int[128];
+
+    show("global 1", g1);
+    show("global 2", g2);
+    show("static 1", s1);
+    show("static 2", s2);
+    show("stack 1", l1);
+    show("stack 2", l2);
+    show("heap 1", h1);
+    show("heap 2", h2);
+
+    delete[] h1;
+    delete[] h2;
+    return 0;
+}
+```
+
+Вывод программы:
+
+![Скриншот вывода программы](04_01.png)
+
+Внутри каждого массива адреса идут подряд (первый и последний отличаются на 127·4 = 508 байт).  
+Глобальные и статические массивы лежат вплотную друг к другу в одной области памяти, куча находится в другой области, а стек далеко от них, в самых больших адресах.  
+Между двумя массивами в куче есть небольшой зазор (16 байт служебной информации), между массивами на стеке и в глобальной области зазора нет.
+
 ### Задание 5 **(2)**
 
 *Приведенная ниже программа вызывает ошибку. Почему?*
@@ -167,6 +207,15 @@ int main() {
     return 0;
 }
 ```
+
+
+
+**Ответ:**
+
+Массив на 100010001 int занимает около 400 МБ и создаётся на стеке, а размер стека обычно всего несколько МБ (например, 8 МБ), поэтому происходит переполнение стека (Segmentation fault).  
+Если вынести массив выше foo (сделать глобальным), то программа заработает и выведет 0, так как глобальные переменные хранятся не на стеке и по умолчанию заполнены нулями.  
+С ключевым словом static будет так же: массив хранится в статической памяти, а не на стеке, и программа выведет 0.  
+Если создать массив через new, то он окажется в куче, где места хватает, и ошибки не будет, но значение будет не инициализировано, а память нужно освободить через delete[].
 
 
 ### Задание 6 **(3)**
@@ -194,6 +243,7 @@ int main() {
    return 0;
 }
 ```
+
 
 ### Задание 7 **(3)**
 
@@ -223,6 +273,11 @@ int main(void)
 **Ответ:**
 
 ![Скриншот вывода](07_01.jpg)
+
+Функция choose возвращает ссылку на локальную переменную pi, которая уничтожается при выходе из функции, поэтому pi в main становится «висячей» ссылкой (неопределённое поведение).  
+Первый вывод 3.14 получился случайно, так как память на стеке ещё не перезаписана; второй вывод 2.7 корректный, так как e ссылается на живую переменную a.  
+Третий вывод (0) неверный: после вызовов функций и вывода на этом месте стека уже лежит другое значение (мусор).
+
 ### Задание 8 **(3)**
 
 *Объясните работу приведенной ниже программы.
@@ -244,59 +299,140 @@ int main() {
 ```
 
 
-## Дополнительные задания
 
-### Задание 1 **(2)**
+**Ответ:**
 
-*В чем ошибка данного примера? Будет ли он работать при замене типа* **double** на **int**
-*в функции bar?*
-```
-#include <iostream>
-int foo(int x) {return x+1;}
-double bar(double x) {return x-1;}
-int main () {
-    decltype(foo) *pf;
-    pf = bar;
-    std::cout << pf(0);
-    return 0;
-}
+Программа создаёт два массива по 10 элементов, заполняет первый, перенаправляет указатель **q** на первый массив, удаляет его и выводит.
+
+Ошибки:  
+1. Выход за границы массива: цикл с i <= 10 пишет в p[10] и читает q[10], а допустимы индексы 0–9 (переполнение буфера).  
+2. Утечка памяти: после q = p адрес второго массива потерян, и его уже нельзя удалить.  
+3. Использование освобождённой памяти: после delete[] p указатель q указывает на удалённую память, а мы её выводим.  
+4. Двойное освобождение: delete[] q удаляет ту же память, что и delete[] p.
+
+## Решение задач на Python
+
+### Задание 1
 
 ```
+firstline = input().split()
+size = int(firstline[0])
+steps = int(firstline[1])
 
-### Задание 2 **(10)**
+secondline = input().split()
+sequence = [float(x) for x in secondline]
 
-*С использованием стандартных функций сортировки напишите на Java, C++ и Python программу
-для сортировки вещественных чисел по возрастанию целой части числа и убыванию дробной.
-Например, правильный порядок чисел после сортировки будет выглядеть так:*
-```1.9; 1.32; 1.0; 5.8; 5.1; 12.6; 13.2; 13.1.``` 
+for step in range(steps):
+    newsequence = [0.0] * size
+    newsequence[0] = (2 * sequence[0] + sequence[1]) / 3.0
+    for index in range(1, size - 1):
+        newsequence[index] = (sequence[index - 1] + sequence[index] + sequence[index + 1]) / 3.0
+    newsequence[size - 1] = (2 * sequence[size - 1] + sequence[size - 2]) / 3.0
+    sequence = newsequence
 
-*При реализации требуется использовать лямбда-функции.*
+result = []
+for number in sequence:
+    result.append(f"{number:.6f}")
 
-### Задание 3 **(4)**
-*Напишите фрагмент программы вместо многоточия, 
-в котором в начало массива* **data** *будет вставляться новый элемент* **t**. *Существующие
-элементы при этом должны сместиться назад. Другие исправления вносить нельзя.
-Для этого потребуется выделить новый участок памяти и перенести в него все элементы.*
-```
-#include <iostream>
-int main() {
-    int n;
-    std::cin >> n;
-    *data = new int [n];
-    for (int i=0; i<n; i++)
-        std::cin >> data[i];
-     int t;
-     std::cin >> t;
-     ...
-     for (int i=0;i<n+1;i++)
-         std::cout << data[i] <<' '; 
-     return 0;
-}
+print(" ".join(result))
 ```
 
-### Задание 4 **(4)**
-*Напишите программу, которая создаст в памяти треугольник Паскаля размера* **n**.
-*Размер должен вводиться во время работы программы. 
-В программе не должна выделяться память для несуществующих элементов. В программе требуется использовать 
-массив указателей.* 
+### Задание 2
 
+```
+count = int(input())
+numbers = list(map(int, input().split()))
+
+numbers.sort(key=lambda number: abs(number) * 2 + (1 if number >= 0 else 0))
+
+print(" ".join(map(str, numbers)))
+```
+
+### Задание 3
+
+```
+word = input()
+count = int(input())
+dictionary = {}
+
+for i in range(count):
+    original = input()
+    replacement = input()
+    dictionary[original] = replacement
+
+for splitpoint in range(1, len(word)):
+    firstpart = word[:splitpoint]
+    secondpart = word[splitpoint:]
+    
+    if firstpart in dictionary and secondpart in dictionary:
+        result = dictionary[firstpart] + dictionary[secondpart]
+        print(result)
+        break
+```
+
+### Задание 4
+
+```
+first_line = input().split()
+rows = int(first_line[0])
+cols = int(first_line[1])
+
+matrix = []
+for i in range(rows):
+    current_row = list(map(int, input().split()))
+    matrix.append(current_row)
+
+for j in range(cols):
+    new_row = []
+    for i in range(rows):
+        new_row.append(str(matrix[i][j]))
+    print(" ".join(new_row))
+```
+
+### Задание 5
+
+```
+import sys
+import math
+
+data = sys.stdin.read().split()
+if not data:
+    sys.exit()
+
+park_width = int(data[0])
+park_height = int(data[1])
+strip_width = int(data[2])
+tree_count = int(data[3])
+
+trees = []
+position = 4
+
+for i in range(tree_count):
+    x = int(data[position])
+    y = int(data[position + 1])
+    trees.append((x, y))
+    position += 2
+
+def sort_rules(tree):
+    x = tree[0]
+    y = tree[1]
+    strip = x // strip_width
+    if strip % 2 == 0:
+        return strip, y, x
+    else:
+        return strip, -y, x
+
+trees.sort(key=sort_rules)
+
+total_distance = 0.0
+
+for i in range(tree_count - 1):
+    x1 = trees[i][0]
+    y1 = trees[i][1]
+    x2 = trees[i + 1][0]
+    y2 = trees[i + 1][1]
+    
+    total_distance += math.hypot(x2 - x1, y2 - y1)
+
+print(total_distance)
+```
