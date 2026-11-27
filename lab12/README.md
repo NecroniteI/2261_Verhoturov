@@ -9,6 +9,40 @@
 конструктор. Найдите размер одного объекта этого класса с
 использованием* **sizeof**.
 
+
+**Ответ:**
+
+```
+#include <iostream>
+
+class box {
+private:
+	double lenght;
+	double width;
+	double height;
+	
+	
+
+public:
+	box(double _lenght, double _width, double _height):
+		lenght(_lenght), width(_width), height(_height){
+			
+		}
+	
+};
+
+int main(){
+	box b(10, 6, 3);
+	std::cout << sizeof(b) << std::endl;
+	
+	
+}
+```
+
+![Скриншот вывода программы](01_01.jpg)
+
+Вывод 24, потому что размер объекта равен сумме размеров его полей, в данном случае тип double (8 байт), у нас три таких поля, поэтому и размер 24 байта.
+
 ### Задание 2 **(2)**
 
 *Добавьте в класс методы для вычисления объема коробки и
