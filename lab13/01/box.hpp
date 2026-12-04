@@ -31,7 +31,10 @@ double box::surface(){
 }
 
 void box::addr(){
-	std::cout << "object " <<  this << " width " << &width << " lenght " << &lenght << " height " << &height << std::endl;
+	std::cout << "object " <<  this << std::endl;
+	std::cout << "width " << &width << std::endl;
+	std::cout << "lenght " << &lenght << std::endl; 
+	std::cout << "height " << &height << std::endl;
 }
 
 void box::print(){
