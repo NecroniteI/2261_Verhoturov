@@ -14,6 +14,66 @@
 
 *Проверьте работу методов.*
 
+**Ответ:**
+
+```
+class box {
+private:
+	double lenght;
+	double width;
+	double height;
+	
+	
+
+public:
+	box(double _lenght, double _width, double _height):
+		lenght(_lenght), width(_width), height(_height){
+			
+		}
+	
+	double volume();
+	
+	double surface();
+	
+	void addr();
+	
+	void print();
+	
+};
+
+double box::volume(){
+	return lenght * width * height;
+}
+
+double box::surface(){
+	return 2 * (lenght * width + lenght * height + width * height); 
+}
+
+void box::addr(){
+	std::cout << "object " <<  this << " width " << &width << " lenght " << &lenght << " height " << &height << std::endl;
+}
+
+void box::print(){
+	std::cout << "width " << width << " lenght " << lenght << " height " << height << std::endl;
+
+}
+```
+
+```
+#include <iostream>
+#include "box.hpp"
+
+int main(){
+	box b(10, 6, 3);
+	std::cout << sizeof(b) << std::endl;
+	b.addr();
+	b.print();
+	
+}
+```
+
+![Скриншот работы программы](01_01.jpg)
+
 ### Задание 2 **(2)**
 
 *Запишите класс* **extbox**, *наследующий класс* **box**. *Добавьте в новый класс еще одно поле*
