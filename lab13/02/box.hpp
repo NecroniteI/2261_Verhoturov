@@ -1,5 +1,7 @@
+#include <iostream>
+
 class box {
-private:
+protected:
 	double lenght;
 	double width;
 	double height;
@@ -40,15 +42,4 @@ void box::addr(){
 void box::print(){
 	std::cout << "width " << width << " lenght " << lenght << " height " << height << std::endl;
 
-}
-
-class extbox : public box {
-	private:
-		double thickness;
-		
-	
-	public:
-		
-	
-	
 }
