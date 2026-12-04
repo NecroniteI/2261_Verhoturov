@@ -61,6 +61,38 @@
 *Напишите программу, которая продемонстрирует разницу между
 присваиванием* ```x=y``` *и* ```*x=*y```.
 
+**Ответ:**
+
+```cpp
+#include <iostream>
+
+class box {
+public:
+    double length, width, height;
+    box(double l, double w, double h) : length(l), width(w), height(h) {}
+};
+
+int main() {
+    box* x = new box(1, 2, 3);
+    box* y = new box(4, 5, 6);
+    box* temp = x;
+
+    *x = *y;
+    std::cout << x->length << " " << y->length << std::endl;
+
+    x = temp;
+    x = y;
+    std::cout << x << " " << y << std::endl;
+
+    delete temp;
+    delete y;
+    return 0;
+}
+```
+
+При операции с разыменованием копируются данные из одного объекта в другой, но сами указатели продолжают ссылаться на разные участки памяти.
+
+При обычном присваивании указателей копируется сам адрес памяти, из-за чего оба указателя начинают ссылаться на один и тот же объект, а доступ к первому объекту теряется.
 
 ### Задание 6 **(3)**
 
@@ -80,6 +112,43 @@ private :
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
 
+**Ответ:**
+
+```cpp
+#include <iostream>
+
+class rational {
+private:
+    long long nom;
+    unsigned long long denom;
+public:
+    rational() : nom(0), denom(1) {}
+    rational(long long n) : nom(n), denom(1) {}
+    rational(long long n, unsigned long long d) : nom(n), denom(d == 0 ? 1 : d) {}
+    rational(const rational& other) : nom(other.nom), denom(other.denom) {}
+
+    void print() const {
+        std::cout << nom << "/" << denom << std::endl;
+    }
+};
+
+int main() {
+    rational a;
+    rational r = 3;
+    rational r2(-2, 3);
+    rational t = r2;
+
+    a.print();
+    r.print();
+    r2.print();
+    t.print();
+    return 0;
+}
+```
+
+Для поддержки всех вариантов создания объекта в классе перегружены четыре конструктора, включая конструктор по умолчанию, конструктор преобразования из целого числа и конструктор копирования.
+
+![Скриншот вывода](06_01.jpg)
 ### Задание 7 **(2)**
 
 *Напишите программу на Python в которой будет определяться
@@ -147,6 +216,36 @@ print(r)
 
 *Проверьте работоспособность функции.*
 
+**Ответ:**
+
+```python
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return '(' + str(self.x) + ', ' + str(self.y) + ')'
+
+class Rectangle:
+    def __init__(self, a, b):
+        self.tl = a
+        self.br = b
+
+    def __str__(self):
+        return '|' + str(self.tl) + '-' + str(self.br) + '|'
+
+def calc_area(self):
+    return abs(self.br.x - self.tl.x) * abs(self.tl.y - self.br.y)
+
+Rectangle.area = calc_area
+
+r = Rectangle(Point(0, 10), Point(10, 0))
+print(r.area())
+```
+
+В Python классы являются динамическими объектами, поэтому новую функцию можно привязать как атрибут класса уже после его объявления.
+
 ### Задание 10 **(2)**
 
 *Добавьте в программу класс* **Segment** *с двумя полями типа*
@@ -162,11 +261,47 @@ print(r)
 
 *Проверьте работу методов до и после изменения типа.*
 
+**Ответ:**
 
-## Дополнительные задания
+```python
+import math
 
-### Задание 1 **(20)**
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
 
-*Напишите на языке С++ класс* **matrix** для работы с матрицами квадратного вида. Напишите методы для нахождения 
-определителя матрицы, для сложения и умножения матриц, для умножения матрицы на число.
+    def __str__(self):
+        return '(' + str(self.x) + ', ' + str(self.y) + ')'
+
+class Rectangle:
+    def __init__(self, a, b):
+        self.tl = a
+        self.br = b
+
+    def __str__(self):
+        return '|' + str(self.tl) + '-' + str(self.br) + '|'
+
+    def area(self):
+        return abs(self.br.x - self.tl.x) * abs(self.tl.y - self.br.y)
+
+class Segment:
+    def __init__(self, a, b):
+        self.tl = a
+        self.br = b
+
+    def __str__(self):
+        return '[' + str(self.tl) + ' -> ' + str(self.br) + ']'
+
+    def length(self):
+        return math.hypot(self.br.x - self.tl.x, self.br.y - self.tl.y)
+
+obj = Rectangle(Point(0, 0), Point(3, 4))
+print(obj, obj.area())
+
+obj.__class__ = Segment
+print(obj, obj.length())
+```
+
+Присваивание нового класса специальному атрибуту позволяет динамически сменить тип существующего объекта без потери сохраненных в нем полей.
 
