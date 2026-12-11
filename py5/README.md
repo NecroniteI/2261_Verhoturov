@@ -2,6 +2,9 @@
 
 ### Задание 1
 
+![Условие задания](01.jpg)
+
+
 ```python
 firstline = input().split()
 size = int(firstline[0])
@@ -25,7 +28,12 @@ for number in sequence:
 print(" ".join(result))
 ```
 
+![Вывод ответа](2.jpg)
+![Вторая часть ответа](3.jpg)
+
 ### Задание 2
+
+![Условие задания](4.jpg)
 
 ```python
 count = int(input())
@@ -36,7 +44,11 @@ numbers.sort(key=lambda number: abs(number) * 2 + (1 if number >= 0 else 0))
 print(" ".join(map(str, numbers)))
 ```
 
+![Вывод программы](5.jpg)
+
 ### Задание 3
+
+![Условия задания](6.jpg)
 
 ```python
 word = input()
@@ -58,7 +70,11 @@ for splitpoint in range(1, len(word)):
         break
 ```
 
+![Вывод](7.jpg)
+
 ### Задание 4
+
+![Условия задания](8.jpg)
 
 ```python
 first_line = input().split()
@@ -77,7 +93,11 @@ for j in range(cols):
     print(" ".join(new_row))
 ```
 
+![Вывод](9.jpg)
+
 ### Задание 5
+
+![Условие задания](10.jpg)
 
 ```python
 import sys
