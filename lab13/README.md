@@ -16,7 +16,7 @@
 
 **Ответ:**
 
-```
+```cpp
 class box {
 private:
 	double lenght;
@@ -62,7 +62,7 @@ void box::print(){
 }
 ```
 
-```
+```cpp
 #include <iostream>
 #include "box.hpp"
 
@@ -90,7 +90,7 @@ int main(){
 
 **Ответ:**
 
-```
+```cpp
 #include "box.hpp"
 #include <iostream>
 
@@ -127,7 +127,7 @@ void extbox::print(){
 }
 ```
 
-```
+```cpp
 #include "extbox.hpp"
 #include <iostream>
 
@@ -151,15 +151,47 @@ int main(){
 
 **Ответ:**
 
-Новое поле располагается после предыдущего, то есть они располагаются последовательно. 
+```cpp
+#include <iostream>
+#include "extbox.hpp"
+
+int main(){
+	box a(10, 6, 3);
+	extbox b(10, 6, 5, 1);
+	
+	box *x = new box(10, 6, 5);
+	extbox *y = new extbox(10, 6, 5, 1);
+	
+	std::cout << "box" << std::endl;
+	a.addr();
+	std::cout << "extbox" << std::endl;
+	b.addr();
+	
+	std::cout << "box" << std::endl;
+	x->addr();
+	std::cout << "extbox" << std::endl;
+	y->addr();	
+	
+	delete x;
+	delete y;
+	
+	return 0;
+}
+```
+
+Расположение полей объектов в памяти (64-битная архитектура):
+
+![Расположение полей объектов box и extbox в памяти](03_02.jpg)
+
+Новое поле располагается после предыдущего, то есть они располагаются последовательно. Размер объекта `box` равен сумме размеров его полей (`24` байта), а размер `extbox` — сумме размеров полей предка и собственного поля `thickness` (`32` байта).
 
 ![Скриншот вывода программы](03_01.jpg)
 
 
 ### Задание 4 **(2)**
 
-*Измените создание одного из объектов* **extbox** *так, чтобы он создавался в куче в куче через указатель на* **box**.
-```
+*Измените создание одного из объектов* **extbox** *так, чтобы он создавался в куче через указатель на* **box**.
+```cpp
 box *y = new extbox(10, 6, 3, 1);
 ```
 *Найдите объемы коробок, используя метод* **volume**. *Проверьте, какие из методов были вызваны.*
@@ -170,10 +202,35 @@ box *y = new extbox(10, 6, 3, 1);
 
 **Ответ:**
 
+```cpp
+#include <iostream>
+#include "extbox.hpp"
+
+int main(){
+	box a(10, 6, 5);
+	extbox b(10, 6, 5, 1);
+	
+	box *x = new box(10, 6, 5);
+	box *y = new extbox(10, 6, 5, 1);
+	
+	std::cout << "extbox" << std::endl;
+	y->addr();	
+	std::cout << "a volume " << a.volume() << std::endl;
+	std::cout << "b volume " << b.volume() << std::endl;
+	std::cout << "x volume " << x->volume() << std::endl;
+	std::cout << "y volume " << y->volume() << std::endl;
+	
+	delete x;
+	delete y;
+	
+	return 0;
+}
+```
+
 ![Скриншот вывода программы](04_01.jpg)
 
-При вызове метода от объекта a вызывается метод от класса extbox.  
-Если создать объект класса наследника через указатель наследуемого класса, то язык будет видеть только тип переменной, не зная значений, поэтому при вызове вызывается метод в соответствии с типом.
+При вызове метода от объекта `b` (тип `extbox`) вызывается метод от класса `extbox`.  
+Если создать объект класса наследника через указатель наследуемого класса (`box *y = new extbox(...)`), то без `virtual` используется статическое (раннее) связывание: компилятор ориентируется только на тип указателя (`box*`), поэтому при вызове `y->volume()` вызывается метод `box::volume()`.
 
 ### Задание 5 **(2)**
 
@@ -190,12 +247,86 @@ box *y = new extbox(10, 6, 3, 1);
 
 **Ответ:**
 
-Размер объекта увеличился и в начало добавилось новое поле (pvmt - указатель на таблицу виртуальных методов). Виртуальные методы (с припиской virtual) вызываются по реальному типу объекта, не по тому типу по которому они объявлены.
+В `box.hpp`:
+```cpp
+class box {
+protected:
+	double lenght;
+	double width;
+	double height;
 
-А так же где-то в памяти находится сама таблица указателей виртуальных методов. У каждого класса своя таблица виртуальных методов, у наследников pvmt ведёт на свою таблицу.
+public:
+	box(double _lenght, double _width, double _height) :
+		lenght(_lenght), width(_width), height(_height) {
+	}
 
-Есть два типа вызова по типу объявленного указателя и реального типа объекта, virtual является переключателем между ними.  
+	virtual ~box() = default;
 
+	virtual double volume();
+	double surface();
+	void addr();
+	void print();
+};
+```
+
+В `extbox.hpp`:
+```cpp
+class extbox : public box {
+private:
+	double thickness;
+
+public:
+	extbox(double _lenght, double _width, double _height, double _thickness) :
+		box(_lenght, _width, _height), thickness(_thickness) {}
+
+	double volume() override;
+	void addr();
+	void print();
+};
+```
+
+В `05.cpp`:
+```cpp
+#include <iostream>
+#include "box.hpp"
+#include "extbox.hpp"
+
+int main() {
+	box b(10, 6, 3);
+	extbox a(10, 6, 3, 1);
+	box* y = new extbox(10, 6, 3, 1);
+
+	std::cout << "sizeof(box) = " << sizeof(box) << std::endl;
+	std::cout << "sizeof(extbox) = " << sizeof(extbox) << std::endl;
+
+	std::cout << "\n--- box b ---" << std::endl;
+	b.addr();
+	std::cout << "volume = " << b.volume() << std::endl;
+
+	std::cout << "\n--- extbox a ---" << std::endl;
+	a.addr();
+	std::cout << "volume = " << a.volume() << std::endl;
+
+	std::cout << "\n--- box* y (new extbox) ---" << std::endl;
+	y->addr();
+	std::cout << "volume = " << y->volume() << std::endl;
+
+	delete y;
+	return 0;
+}
+```
+
+Расположение полей объектов в памяти (64-битная архитектура):
+
+![Расположение полей объектов box и extbox с vptr в памяти](05_02.jpg)
+
+Размер объекта увеличился на размер указателя (`8` байт на 64-битной системе), и в начало объекта добавилось скрытое поле (`vptr` / `pvmt` — указатель на таблицу виртуальных методов), из-за чего адрес первого поля `lenght` теперь сдвинут относительно адреса самого объекта (`this`) на 8 байт. Виртуальные методы (с ключевым словом `virtual`) вызываются по реальному типу объекта, а не по типу объявленного указателя — поэтому `y->volume()` теперь вызывает `extbox::volume()`.
+
+Также в памяти находится сама таблица виртуальных методов (`vtable`). У каждого класса своя таблица виртуальных методов, и у наследников `vptr` ведёт на свою таблицу.
+
+Есть два типа связывания: статическое (по типу объявленного указателя) и динамическое (по реальному типу объекта); ключевое слово `virtual` является переключателем между ними.
+
+![Скриншот вывода программы](05_01.jpg)
 
 ### Задание 6 **(3)**
 
@@ -205,7 +336,48 @@ box *y = new extbox(10, 6, 3, 1);
 
 **Ответ:**
 
+Чтобы при обращении через `box*` корректно выводились размеры как для `box`, так и для `extbox` (включая `thickness`), методы `volume()` и `print()` в `box` объявлены виртуальными (`virtual`), а в `extbox` переопределены с `override`.
 
+```cpp
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include "box.hpp"
+#include "extbox.hpp"
+
+int main() {
+	std::vector<box*> boxes = {
+		new box(10, 6, 3),
+		new extbox(10, 6, 3, 1),
+		new box(5, 4, 2),
+		new extbox(8, 5, 4, 0.5),
+		new box(12, 8, 5),
+		new extbox(7, 6, 5, 1),
+		new box(3, 3, 3),
+		new extbox(14, 10, 6, 1.5)
+	};
+
+	std::sort(boxes.begin(), boxes.end(), [](box* a, box* b) {
+		return a->volume() < b->volume();
+	});
+
+	std::cout << "Sorted boxes by volume:" << std::endl;
+	for (size_t i = 0; i < boxes.size(); ++i) {
+		std::cout << "\nBox #" << (i + 1) << " (volume = " << boxes[i]->volume() << "):" << std::endl;
+		boxes[i]->print();
+	}
+
+	for (box* b : boxes) {
+		delete b;
+	}
+
+	return 0;
+}
+```
+
+Сортировка выполняется с помощью `std::sort` и лямбда-компаратора, сравнивающего результаты виртуального вызова `volume()`. При печати вызывается виртуальный метод `print()`, поэтому для объектов `extbox` дополнительно выводится толщина стенок `thickness`.
+
+![Скриншот вывода программы](06_01.jpg)
 
 ### Задание 7 **(4)**
 
@@ -229,6 +401,122 @@ box *y = new extbox(10, 6, 3, 1);
 
 *В отчет запишите выводы.*
 
+**Ответ:**
+
+`contents.hpp`:
+```cpp
+#pragma once
+#include <iostream>
+
+class contents {
+protected:
+	double price;
+	bool fragility;
+
+public:
+	contents(double _price, bool _fragility) :
+		price(_price), fragility(_fragility) {}
+
+	virtual ~contents() = default;
+
+	virtual double delivery_price();
+
+	virtual void addr();
+};
+
+inline double contents::delivery_price() {
+	return price * 0.05 + (fragility ? 200.0 : 50.0);
+}
+
+inline void contents::addr() {
+	std::cout << "contents object " << this << std::endl;
+	std::cout << "price " << &price << std::endl;
+	std::cout << "fragility " << static_cast<const void*>(&fragility) << std::endl;
+}
+```
+
+`package.hpp`:
+```cpp
+#pragma once
+#include "extbox.hpp"
+#include "contents.hpp"
+#include <iostream>
+
+class package : public extbox, public contents {
+public:
+	package(double _lenght, double _width, double _height, double _thickness,
+		double _price, bool _fragility) :
+		extbox(_lenght, _width, _height, _thickness),
+		contents(_price, _fragility) {}
+
+	double delivery_price() override;
+
+	void addr() override;
+};
+
+inline double package::delivery_price() {
+	return contents::delivery_price() + volume() * 0.5;
+}
+
+inline void package::addr() {
+	std::cout << "package object " << this << std::endl;
+	extbox::addr();
+	contents::addr();
+}
+```
+
+`07.cpp`:
+```cpp
+#include <iostream>
+#include "package.hpp"
+
+int main() {
+	std::cout << "sizeof(box) = " << sizeof(box) << std::endl;
+	std::cout << "sizeof(extbox) = " << sizeof(extbox) << std::endl;
+	std::cout << "sizeof(contents) = " << sizeof(contents) << std::endl;
+	std::cout << "sizeof(package) = " << sizeof(package) << std::endl;
+
+	package pStack(10, 6, 4, 0.5, 1500.0, true);
+	package* pHeap = new package(12, 8, 5, 1.0, 3000.0, false);
+
+	std::cout << "\n--- Stack package ---" << std::endl;
+	pStack.addr();
+	std::cout << "delivery_price = " << pStack.delivery_price() << std::endl;
+
+	std::cout << "\n--- Heap package ---" << std::endl;
+	pHeap->addr();
+	std::cout << "delivery_price = " << pHeap->delivery_price() << std::endl;
+
+	box* pBox = pHeap;
+	extbox* pExt = pHeap;
+	contents* pCont = pHeap;
+
+	std::cout << "\n--- Pointers to heap package ---" << std::endl;
+	std::cout << "package*  = " << pHeap << std::endl;
+	std::cout << "box*      = " << pBox << std::endl;
+	std::cout << "extbox*   = " << pExt << std::endl;
+	std::cout << "contents* = " << pCont << std::endl;
+
+	delete pHeap;
+	return 0;
+}
+```
+
+Расположение полей объекта `package` в памяти (64-битная архитектура, `sizeof(package) == 64` байта):
+
+![Расположение полей объекта package в памяти](07_02.jpg)
+
+**Выводы:**
+1. При присваивании указателя `package*` указателям `box*` и `extbox*` адрес не меняется, так как подобъект `extbox` (и его база `box`) находится в самом начале объекта `package`.
+2. При присваивании указателю `contents*` компилятор автоматически сдвигает адрес на размер подобъекта `extbox` (`+40` байт), чтобы указатель `contents*` указывал точно на начало подобъекта `contents` внутри `package`.
+3. **Сложности реализации множественного наследования в C++:**
+   - **Коррекция указателя `this`:** при приведении типов между производным классом и вторым/последующими базовыми классами требуется смещение указателя. Для корректного вызова переопределённых виртуальных методов через указатель на второй базовый класс (`contents*`) компилятор генерирует специальные переходники (*thunk*-функции), корректирующие `this` перед вызовом.
+   - **Увеличение размера объектов и таблиц:** в одном объекте появляется несколько указателей `vptr` (по одному на каждую иерархию с виртуальными методами), а также усложняется структура `vtable`.
+   - **Неоднозначность имён:** если оба базовых класса содержат поля или методы с одинаковыми именами, возникает конфликт, требующий явного указания класса (`extbox::addr()`, `contents::addr()`).
+   - **Проблема ромба (Diamond Problem):** если два родителя наследуются от одного общего предка, его поля дублируются в дочернем объекте. Решение через виртуальное наследование (`virtual public`) требует дополнительных таблиц смещений (например, `vbptr`) и косвенной адресации в рантайме, что снижает производительность.
+
+![Скриншот вывода программы](07_01.jpg)
+
 ### Задание 8 **(3)**
 
 *Напишите программу, в которой объявите вектор из указателей типа* **box**. *Создайте несколько объектов разных типов*
@@ -237,88 +525,56 @@ box *y = new extbox(10, 6, 3, 1);
 
 *В отчет запишите пояснения к работе программы.*
 
-## Дополнительные задания
+**Ответ:**
 
-### Задание 1 **(2)**
+```cpp
+#include <iostream>
+#include <vector>
+#include "box.hpp"
+#include "extbox.hpp"
+#include "package.hpp"
 
-*Напишите программу  в которой будет объявляться объект класса* **string**
-*стандартной библиотеки. Выведите адрес самого объекта и первого символа этой строки.
-Сравните адреса. Дайте объяснение полученным результатам.*
-
-### Задание 2 **(5)**
-
-*Перепишите программу из задания с множественным наследованием на Python.*
-
-### Задание 3 **(6)**
-
-*Напишите любой класс с тремя виртуальными функциями. Создайте объект этого класса
-в куче через указатель. Запишите вызовы этих функций. Рассмотрите ассемблерный код и опишите, как
-происходит процесс вызова этих функций.*
-
-### Задание 4 **(6)**
-
-*Напишите пример четырех классов с множественным наследованием, 
-иллюстрирующий проблему ромба. Каждый из классов должен вводить новые поля. Выведите адреса полей,
-адрес объекта, размер объекта и нарисуйте расположение полей в памяти.*
-
-* *Поясните, какие сложности могут возникнуть с реализацией множественного наследования в эффективном компилируемом языке, таком как С++
-в связи с проблемой ромба.*
-
-### Задание 5 **(6)**
-
-*Повторите выполнение предыдущего задания, сделав наследование виртуальным.*
-
-### Задание 6 **(15)**
-
-*С использованием примеров сравните объектные модели языков С++ и Java. Какую роль объектной модели в Java играют интерфейсы?
-Как можно задавать аналогичные интерфейсам конструкции на С++? Запишите любой пример с нсколькими
-интерфейсами на Java и перепишите этот пример на C++.*
-
-### Задание 7 **(15)**
-
-*Числовая последовательность – последовательность значений, причем значение каждого элемента зависит от 
-одного или более предыдущих членов. Например, в арифметической прогрессии значение следующего элемента 
-определяется путем сложения, а в геометрической – путем умножения. В любом случае 
-в последовательности должен существовать способ определения первого (первых) членов последовательности, 
-а также способ определения следующих элементов.*
-
-*Арифметическая прогрессия задается первым элементом и шагом. Геометрическая – первым элементом 
-и множителем. Последовательность Фибоначчи – двумя первыми элементами. Каждый следующий элемент
-в последовательности Фибоначчи равен сумме двух предыдущих.*
-
-*Запишите класс* **progression** *с конструктором и двумя методами* **first** и **next**.
-*Запишите три дочерних класса для трех видов прогрессии так, чтобы функция* **main** при работе
-трижды выводила следующие последовательности.*
-```
-1 3 5 7 9 11 13 15 17 19 21
-1 2 4 8 16 32 64 128 256 512 1024
-1 1 2 3 5 8 13 21 34 55 89
-```
-*Функция* **main** *должна выглядеть следующим образом. Менять ее нельзя.*
-```
 int main() {
-    progression *p[3];
-    p[0] = new arithmetic_progression(1, 2);
-    p[1] = new geometric_progression(1, 2);
-    p[2] = new fibonacci_progression(1, 1);
-    for (int i = 0; i < 3; i++) {
-        for (auto x: p) {
-            std::cout << x->first();
-            for (int j = 0; j < 10; j++) {
-                std::cout << ' ' << x->next();
-            }
-            std::cout << std::endl;
-        } 
-    }
-    for (int i = 0; i < 3; i++) {
-        delete p[i];
-    } 
-    return 0;
+	std::vector<box*> items = {
+		new box(10, 6, 3),
+		new extbox(10, 6, 3, 1),
+		new package(12, 8, 5, 1, 2000.0, true),
+		new box(5, 4, 2),
+		new package(8, 6, 4, 0.5, 1200.0, false),
+		new extbox(7, 5, 4, 0.5),
+		new package(15, 10, 6, 1, 5000.0, true),
+		new box(3, 3, 3)
+	};
+
+	int boxCount = 0;
+	int extboxCount = 0;
+	int packageCount = 0;
+
+	for (box* item : items) {
+		if (dynamic_cast<package*>(item) != nullptr) {
+			packageCount++;
+		} else if (dynamic_cast<extbox*>(item) != nullptr) {
+			extboxCount++;
+		} else {
+			boxCount++;
+		}
+	}
+
+	std::cout << "box: " << boxCount << std::endl;
+	std::cout << "extbox: " << extboxCount << std::endl;
+	std::cout << "package: " << packageCount << std::endl;
+
+	for (box* item : items) {
+		delete item;
+	}
+
+	return 0;
 }
 ```
 
-### Задание 8 **(15)**
+**Пояснение к работе программы:**
+- Для определения реального типа объекта по указателю на базовый класс `box*` используется оператор приведения типов времени выполнения `dynamic_cast` (механизм **RTTI** — Run-Time Type Information).
+- Оператор `dynamic_cast` работает только для полиморфных типов (в базовом классе `box` есть виртуальные методы `volume()`, `addr()`, `print()` и виртуальный деструктор `~box()`). Если реальный тип объекта не соответствует запрашиваемому, `dynamic_cast` возвращает `nullptr`.
+- Проверка выполняется от самого производного класса к базовому: сначала проверяется `package*`, затем `extbox*`, и в ветке `else` остаются объекты чистого типа `box`. Если проверять `extbox*` раньше `package*`, то объекты `package` тоже успешно пройдут проверку на `extbox*` (так как `package` наследуется от `extbox`), и подсчёт будет неверным.
 
-*Перепишите программу из предыдущего задания на Python.*
-
-
+![Скриншот вывода программы](08_01.jpg)

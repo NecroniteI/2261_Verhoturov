@@ -1,10 +1,10 @@
 #include <iostream>
 #include "box.hpp"
 
-int main(){
+int main() {
 	box b(10, 6, 3);
-	std::cout << "volume " << sizeof(b) << std::endl;
+	std::cout << "volume " << b.volume() << std::endl;
 	b.addr();
 	b.print();
-	
+	return 0;
 }
